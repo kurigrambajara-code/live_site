@@ -1,0 +1,1023 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>দৈনিক হিসাব খাতা - মেসার্স মা টেলিকম এন্ড ডিজিটাল স্টুডিও</title>
+  <link rel="icon" type="image/png" href="logo.png" />
+  <link rel="apple-touch-icon" href="logo.png" />
+  <link rel="manifest" href="hisab-manifest.json" />
+  <meta name="theme-color" content="#0B2545" />
+  <style>
+    :root {
+      --navy: #0B2545;
+      --navy-dark: #07182e;
+      --green: #00A86B;
+      --green-dark: #008554;
+      --red: #D90429;
+      --blue: #1D4ED8;
+      --amber: #D97706;
+      --bg: #F1F5F9;
+      --card: #FFFFFF;
+      --text: #1E293B;
+      --border: #E2E8F0;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', 'Hind Siliguri', sans-serif; }
+    body { background: var(--bg); color: var(--text); padding-bottom: 44px; }
+    .hidden { display: none !important; }
+    .container { max-width: 1220px; margin: 0 auto; padding: 16px; }
+
+    /* Header */
+    header { background: linear-gradient(135deg, var(--navy), #10335e); color: #fff; position: sticky; top: 0; z-index: 30; box-shadow: 0 3px 12px rgba(0,0,0,0.18); }
+    .header-inner { max-width: 1220px; margin: 0 auto; padding: 12px 16px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
+    .brand-title { font-size: 16px; font-weight: 800; letter-spacing: 0.2px; }
+    .brand-sub { font-size: 11px; color: #6EE7B7; margin-top: 2px; font-weight: 600; }
+
+    /* Date Controls */
+    .date-bar { display: flex; align-items: center; gap: 6px; background: var(--navy-dark); padding: 6px 10px; border-radius: 12px; border: 1px solid #334155; }
+    .nav-btn { background: rgba(255,255,255,0.12); color: #fff; border: none; width: 32px; height: 32px; border-radius: 8px; cursor: pointer; font-weight: bold; font-size: 14px; transition: 0.2s; }
+    .nav-btn:hover { background: var(--green); }
+    .date-input { padding: 5px 8px; border-radius: 8px; border: none; font-weight: 700; font-size: 12px; color: var(--navy); }
+    .today-btn { background: var(--green); color: #fff; border: none; padding: 6px 10px; border-radius: 8px; font-size: 11px; font-weight: 700; cursor: pointer; }
+
+    /* Buttons */
+    .btn { border: none; padding: 7px 12px; border-radius: 10px; font-size: 12px; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 5px; text-decoration: none; transition: 0.2s; }
+    .btn:active { transform: scale(0.98); }
+    .btn-back { background: rgba(255,255,255,0.12); color: #fff; border: 1px solid rgba(255,255,255,0.2); }
+    .btn-green { background: var(--green); color: #fff; }
+    .btn-green:hover { background: var(--green-dark); }
+    .btn-red { background: var(--red); color: #fff; }
+    .btn-blue { background: var(--blue); color: #fff; }
+    .btn-amber { background: #F59E0B; color: var(--navy); }
+    .btn-gray { background: #E2E8F0; color: #334155; }
+    .w-full { width: 100%; justify-content: center; padding: 10px; }
+
+    /* Live Cash Hero Banner */
+    .cash-hero {
+      background: linear-gradient(135deg, #064E3B, #047857, #00A86B);
+      color: #fff;
+      border-radius: 18px;
+      padding: 18px 20px;
+      margin-bottom: 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      box-shadow: 0 8px 20px rgba(4, 120, 87, 0.22);
+    }
+    .cash-hero.negative {
+      background: linear-gradient(135deg, #7F1D1D, #B91C1C, #D90429);
+      box-shadow: 0 8px 20px rgba(185, 28, 28, 0.22);
+    }
+    .cash-hero-main { display: flex; flex-direction: column; gap: 4px; }
+    .cash-hero-title { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; color: #A7F3D0; }
+    .cash-hero.negative .cash-hero-title { color: #FECACA; }
+    .cash-hero-amount { font-size: 32px; font-weight: 900; line-height: 1.1; }
+    .cash-hero-formula { font-size: 11px; opacity: 0.9; margin-top: 2px; }
+    .cash-hero-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .hero-pill-box { background: rgba(0,0,0,0.22); border: 1px solid rgba(255,255,255,0.2); padding: 8px 12px; border-radius: 12px; text-align: right; }
+    .hero-pill-label { font-size: 10px; opacity: 0.85; }
+    .hero-pill-val { font-size: 15px; font-weight: 800; }
+
+    /* Status Bar */
+    .status-banner { background: #fff; border: 1px solid var(--border); padding: 12px 16px; border-radius: 14px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 16px; }
+    .pill { padding: 4px 12px; border-radius: 99px; font-size: 12px; font-weight: 700; }
+    .pill-green { background: #D1FAE5; color: #065F46; }
+    .pill-red { background: #FEE2E2; color: #991B1B; }
+    .pill-amber { background: #FEF3C7; color: #92400E; }
+    .pill-gray { background: #F1F5F9; color: #475569; }
+    .offline-badge { font-size: 11px; padding: 3px 8px; border-radius: 6px; font-weight: 700; }
+
+    /* Grids & Cards */
+    .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; margin-bottom: 18px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; margin-bottom: 18px; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 16px; box-shadow: 0 2px 6px rgba(0,0,0,0.03); }
+    .card-inc { border-left: 5px solid var(--green); }
+    .card-dep { border-left: 5px solid var(--blue); }
+    .card-exp { border-left: 5px solid var(--red); }
+    .card-net-navy { background: var(--navy); color: #fff; border: none; }
+    .card-net-green { background: linear-gradient(135deg, #047857, #00A86B); color: #fff; border: none; }
+    .card-net-red { background: linear-gradient(135deg, #991B1B, #D90429); color: #fff; border: none; }
+
+    .card-label { font-size: 12px; font-weight: 700; opacity: 0.85; }
+    .card-val { font-size: 24px; font-weight: 800; margin: 4px 0; }
+    .card-sub { font-size: 11px; opacity: 0.78; }
+
+    /* Category Boxes */
+    .cat-box { padding: 12px; border-radius: 12px; border: 1px solid; }
+    .cat-purple { background: #FAF5FF; border-color: #E9D5FF; color: #6B21A8; }
+    .cat-blue { background: #EFF6FF; border-color: #BFDBFE; color: #1E40AF; }
+    .cat-emerald { background: #ECFDF5; border-color: #A7F3D0; color: #065F46; }
+    .cat-amber { background: #FFFBEB; border-color: #FDE68A; color: #92400E; }
+
+    /* Forms */
+    .sec-title { font-size: 14px; font-weight: 700; color: var(--navy); border-bottom: 1px solid var(--border); padding-bottom: 8px; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; }
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 10px; }
+    .form-group { margin-bottom: 10px; }
+    label { display: block; font-size: 11px; font-weight: 700; margin-bottom: 4px; color: #334155; }
+    input[type="text"], input[type="number"], input[type="password"], select {
+      width: 100%; padding: 8px 10px; border: 1px solid #CBD5E1; border-radius: 10px; font-size: 13px; font-weight: 600; background: #F8FAFC; outline: none;
+    }
+    input:focus, select:focus { border-color: var(--green); background: #fff; }
+
+    /* Quick Shortcuts */
+    .sc-wrap { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+    .sc-chip { display: inline-flex; align-items: center; background: #F1F5F9; border: 1px solid #CBD5E1; border-radius: 8px; font-size: 11px; font-weight: 700; overflow: hidden; }
+    .sc-chip button { border: none; background: transparent; padding: 4px 8px; cursor: pointer; font-weight: 700; color: var(--navy); }
+    .sc-chip button:hover { background: #D1FAE5; }
+    .sc-chip .del-sc { color: var(--red); border-left: 1px solid #CBD5E1; padding: 4px 6px; }
+
+    /* Lists */
+    .list-box { max-height: 330px; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; }
+    .list-item { padding: 10px; border: 1px solid var(--border); border-radius: 12px; background: #F8FAFC; display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 12px; }
+    .icon-btn { border: none; width: 26px; height: 26px; border-radius: 6px; cursor: pointer; font-weight: bold; font-size: 12px; }
+
+    /* Grand Summary */
+    .grand-box { background: linear-gradient(135deg, #0B2545, #10335e); color: #fff; border-radius: 20px; padding: 20px; margin-top: 10px; box-shadow: 0 8px 24px rgba(11,37,69,0.16); }
+    .grand-stat { background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.14); padding: 14px; border-radius: 14px; }
+
+    /* Modal */
+    .modal-overlay { position: fixed; inset: 0; background: rgba(11,37,69,0.92); z-index: 50; display: flex; align-items: center; justify-content: center; padding: 16px; }
+    .modal-card { background: #fff; border-radius: 20px; padding: 22px; max-width: 410px; width: 100%; box-shadow: 0 20px 40px rgba(0,0,0,0.3); }
+    .toast { background: var(--green); color: #fff; padding: 10px 16px; border-radius: 12px; font-size: 12px; font-weight: 700; margin-bottom: 14px; display: flex; justify-content: space-between; }
+
+    @media print {
+      .no-print { display: none !important; }
+      body { background: #fff; }
+      .card { box-shadow: none; border: 1px solid #ccc; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- পিন লক মোডাল -->
+  <div id="pinLockModal" class="modal-overlay">
+    <div class="modal-card" style="text-align:center;">
+      <div style="width:56px;height:56px;background:#ECFDF5;color:#00A86B;border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto 12px;font-size:24px;font-weight:bold;">🔒</div>
+      <h2 style="font-size:18px;color:var(--navy);">দৈনিক হিসাব খাতা (অফলাইন অ্যাপ)</h2>
+      <p style="font-size:12px;color:#64748B;margin:4px 0 16px;">নিরাপত্তার জন্য ৪ ডিজিটের পিন দিন</p>
+      <input type="password" id="pinInput" maxlength="4" placeholder="••••" onkeyup="if(event.key==='Enter') verifyPin()" style="text-align:center;font-size:24px;letter-spacing:8px;padding:10px;" />
+      <p id="pinError" class="hidden" style="color:var(--red);font-size:12px;font-weight:bold;margin-top:6px;">ভুল পিন! আবার চেষ্টা করুন।</p>
+      <button type="button" onclick="verifyPin()" class="btn btn-green w-full" style="margin-top:16px;font-size:14px;">খাতা খুলুন</button>
+    </div>
+  </div>
+
+  <!-- শুরুর ক্যাশ জের (Opening Cash) সেট মোডাল -->
+  <div id="openingCashModal" class="modal-overlay hidden no-print">
+    <div class="modal-card">
+      <div class="sec-title">
+        <span>💰 শুরুর ক্যাশ / হাতে থাকা জের সেট করুন</span>
+        <button type="button" onclick="document.getElementById('openingCashModal').classList.add('hidden')" class="icon-btn btn-gray">✕</button>
+      </div>
+      <p style="font-size:11px;color:#475569;margin-bottom:10px;line-height:1.5;">
+        খাতা শুরু করার সময় আপনার ক্যাশবাক্সে বা হাতে আগে থেকে যে টাকা ছিল তা এখানে লিখুন। এই টাকার সাথে সব দিনের আয় যোগ হয়ে এবং জমা ও খরচ বাদ গিয়ে আপনার <b>বর্তমান হাতে থাকা মোট নগদ টাকা</b> দেখাবে।
+      </p>
+      <div class="form-group">
+        <label>শুরুর নগদ ক্যাশ ব্যালেন্স (৳) *</label>
+        <input type="number" id="openingCashInput" placeholder="যেমন: 2000">
+      </div>
+      <div class="form-group">
+        <label>নোট / বিবরণ (ঐচ্ছিক)</label>
+        <input type="text" id="openingCashNoteInput" placeholder="যেমন: দোকানের আগের ক্যাশ জের">
+      </div>
+      <button type="button" onclick="saveOpeningCash()" class="btn btn-green w-full">✓ শুরুর জের সেভ করুন</button>
+    </div>
+  </div>
+
+  <!-- নতুন শর্টকাট মোডাল -->
+  <div id="shortcutModal" class="modal-overlay hidden no-print">
+    <div class="modal-card">
+      <div class="sec-title">
+        <span>নতুন সংক্ষিপ্ত অক্ষর সেভ করুন</span>
+        <button type="button" onclick="document.getElementById('shortcutModal').classList.add('hidden')" class="icon-btn btn-gray">✕</button>
+      </div>
+      <div class="form-group">
+        <label>সংক্ষিপ্ত অক্ষর (যেমন: m, k, r, ম) *</label>
+        <input type="text" id="newScKey" maxlength="3" placeholder="যেমন: k">
+      </div>
+      <div class="form-group">
+        <label>কোন খাতে টাকা যোগ হবে? *</label>
+        <select id="newScCat">
+          <option value="মেমোরি লোড">মেমোরি লোড</option>
+          <option value="ছবি ও ফটোকপি">ছবি ও ফটোকপি</option>
+          <option value="অনলাইন ইনকাম">অনলাইন ইনকাম</option>
+          <option value="দোকান বেচাকেনা">দোকান বেচাকেনা</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>অক্ষর চাপলে পুরো কী লেখা আসবে? *</label>
+        <input type="text" id="newScText" placeholder="যেমন: ছবি প্রিন্ট ও লেমিনেটিং">
+      </div>
+      <button type="button" onclick="saveNewShortcut()" class="btn btn-green w-full">সেভ করুন</button>
+    </div>
+  </div>
+
+  <!-- এডিট মোডাল -->
+  <div id="editHisabModal" class="modal-overlay hidden no-print">
+    <div class="modal-card">
+      <div class="sec-title">
+        <span>হিসাব সংশোধন (Edit) করুন</span>
+        <button type="button" onclick="document.getElementById('editHisabModal').classList.add('hidden')" class="icon-btn btn-gray">✕</button>
+      </div>
+      <input type="hidden" id="editKind">
+      <input type="hidden" id="editEntryId">
+      <div class="form-row">
+        <div>
+          <label>তারিখ *</label>
+          <input type="date" id="editDate" class="date-input" style="width:100%;border:1px solid #CBD5E1;padding:8px;">
+        </div>
+        <div>
+          <label>টাকার পরিমাণ (৳) *</label>
+          <input type="number" id="editAmount">
+        </div>
+      </div>
+      <div id="editIncFields" class="form-row">
+        <div>
+          <label>কাজের খাত</label>
+          <select id="editIncCategory">
+            <option value="মেমোরি লোড">মেমোরি লোড</option>
+            <option value="ছবি ও ফটোকপি">ছবি ও ফটোকপি</option>
+            <option value="অনলাইন ইনকাম">অনলাইন ইনকাম</option>
+            <option value="দোকান বেচাকেনা">দোকান বেচাকেনা</option>
+          </select>
+        </div>
+        <div>
+          <label>মাধ্যম</label>
+          <select id="editIncMethod">
+            <option value="নগদ ক্যাশ">নগদ ক্যাশ</option>
+            <option value="বিকাশ / নগদ">বিকাশ / নগদ</option>
+            <option value="বাকি (Due)">বাকি (Due)</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-group">
+        <label>বিবরণ *</label>
+        <input type="text" id="editDesc">
+      </div>
+      <div class="form-group">
+        <label>নোট (ঐচ্ছিক)</label>
+        <input type="text" id="editNote">
+      </div>
+      <button type="button" onclick="saveEditedEntry()" class="btn btn-green w-full">আপডেট সেভ করুন</button>
+    </div>
+  </div>
+
+  <!-- হেডার -->
+  <header class="no-print">
+    <div class="header-inner">
+      <div style="display:flex;align-items:center;gap:10px;">
+        <a href="admin.html" class="btn btn-back">← অ্যাডমিন</a>
+        <div>
+          <div class="brand-title">মেসার্স মা টেলিকম এন্ড ডিজিটাল স্টুডিও</div>
+          <div class="brand-sub">অফলাইন ও অনলাইন দৈনিক হিসাব খাতা</div>
+        </div>
+      </div>
+
+      <div class="date-bar">
+        <button type="button" onclick="shiftSelectedDate(-1)" class="nav-btn" title="আগের দিন">◀</button>
+        <input type="date" id="masterDatePicker" onchange="renderAll()" class="date-input">
+        <button type="button" onclick="goToToday()" class="today-btn">আজ</button>
+        <button type="button" onclick="shiftSelectedDate(1)" class="nav-btn" title="পরের দিন">▶</button>
+      </div>
+
+      <div style="display:flex;gap:6px;align-items:center;">
+        <span id="netStatusBadge" class="offline-badge pill-green">● অনলাইন সিঙ্ক</span>
+        <button type="button" onclick="window.print()" class="btn btn-green">প্রিন্ট</button>
+        <button type="button" onclick="exportHisabCSV()" class="btn btn-amber">এক্সেল</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <div id="toastMsgBox" class="toast hidden no-print">
+      <span id="toastMsgText">সফলভাবে সেভ হয়েছে!</span>
+      <button type="button" onclick="this.parentElement.classList.add('hidden')" style="background:none;border:none;color:#fff;font-weight:bold;cursor:pointer;">✕</button>
+    </div>
+
+    <!-- লাইভ ক্যাশ-ইন-হ্যান্ড ব্যানার (সব মিলিয়ে হাতে কত টাকা আছে) -->
+    <div id="liveCashHeroBanner" class="cash-hero">
+      <div class="cash-hero-main">
+        <div class="cash-hero-title">💼 সব মিলিয়ে বর্তমানে আপনার হাতে মোট নগদ টাকা (Cash in Hand)</div>
+        <div class="cash-hero-amount"><span id="heroCashPrefix"></span>৳ <span id="heroCashInHand">0</span></div>
+        <div id="heroCashFormula" class="cash-hero-formula">শুরুর জের (৳0) + নগদ আয় (৳0) − জমা (৳0) − খরচ (৳0)</div>
+      </div>
+      <div class="cash-hero-actions">
+        <div class="hero-pill-box">
+          <div class="hero-pill-label">শুরুর ক্যাশ জের</div>
+          <div class="hero-pill-val">৳ <span id="heroOpeningCashVal">0</span></div>
+        </div>
+        <div class="hero-pill-box">
+          <div class="hero-pill-label">কাস্টমারের কাছে বাকি (Due)</div>
+          <div class="hero-pill-val" style="color:#FDE68A;">৳ <span id="heroTotalDueVal">0</span></div>
+        </div>
+        <button type="button" onclick="openOpeningCashModal()" class="btn btn-amber no-print" style="padding:10px 14px;">
+          ✎ শুরুর ক্যাশ সেট করুন
+        </button>
+      </div>
+    </div>
+
+    <!-- নির্বাচিত তারিখের শিরোনাম -->
+    <div class="status-banner">
+      <div>
+        <strong style="font-size:15px;color:var(--navy);">তারিখ: <span id="displayBnDateTitle" style="color:var(--green);">--/--/----</span> — এই ১ দিনের আলাদা হিসাব</strong>
+        <p style="font-size:11px;color:#64748B;">উপরের ◀ ▶ তীর চিহ্ন দিয়ে যেকোনো দিনের আলাদা হিসাব দেখুন</p>
+      </div>
+      <span id="dayStatusPill" class="pill pill-gray">হিসাব সমান</span>
+    </div>
+
+    <!-- ১. ৪টি প্রধান কার্ড -->
+    <div class="grid-4">
+      <div class="card card-inc">
+        <div class="card-label">এই দিনের মোট ইনকাম</div>
+        <div class="card-val" style="color:var(--green);">৳ <span id="dayTotalIncome">0</span></div>
+        <div class="card-sub">সব কাজের খাতের মোট আয়</div>
+      </div>
+      <div class="card card-dep">
+        <div class="card-label">এই দিনের মোট জমা</div>
+        <div class="card-val" style="color:var(--blue);">৳ <span id="dayTotalDeposit">0</span></div>
+        <div class="card-sub">ব্যাংক, বিকাশ বা বাড়িতে জমা</div>
+      </div>
+      <div class="card card-exp">
+        <div class="card-label">এই দিনের মোট খরচ</div>
+        <div class="card-val" style="color:var(--red);">৳ <span id="dayTotalExpense">0</span></div>
+        <div class="card-sub">দোকান খরচ ও পরিশোধ</div>
+      </div>
+      <div id="dayNetCardBox" class="card card-net-navy">
+        <div id="dayNetTitle" class="card-label">এই দিনের লাভ / জের</div>
+        <div class="card-val"><span id="dayNetPrefix"></span>৳ <span id="dayNetAmount">0</span></div>
+        <div id="dayNetSubText" class="card-sub">ইনকাম থেকে জমা ও খরচ বাদ দিয়ে</div>
+      </div>
+    </div>
+
+    <!-- ২. খাতভিত্তিক আয়ের হিসাব -->
+    <div class="card" style="margin-bottom:18px;">
+      <div class="sec-title"><span>এই দিনে কোন খাত থেকে কত টাকা ইনকাম হলো</span></div>
+      <div class="grid-4" style="margin-bottom:0;">
+        <div class="cat-box cat-purple">
+          <div class="card-label">মেমোরি লোড</div>
+          <div class="card-val" style="font-size:20px;">৳ <span id="catMemoryTotal">0</span></div>
+        </div>
+        <div class="cat-box cat-blue">
+          <div class="card-label">ছবি ও ফটোকপি</div>
+          <div class="card-val" style="font-size:20px;">৳ <span id="catPrintTotal">0</span></div>
+        </div>
+        <div class="cat-box cat-emerald">
+          <div class="card-label">অনলাইন ইনকাম</div>
+          <div class="card-val" style="font-size:20px;">৳ <span id="catOnlineTotal">0</span></div>
+        </div>
+        <div class="cat-box cat-amber">
+          <div class="card-label">দোকান বেচাকেনা</div>
+          <div class="card-val" style="font-size:20px;">৳ <span id="catShopTotal">0</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ৩. ৩টি এন্ট্রি ফর্ম -->
+    <div class="grid-3 no-print">
+      <!-- ইনকাম ফর্ম -->
+      <div class="card" style="border-top:4px solid var(--green);">
+        <div class="sec-title">
+          <span>১. নতুন ইনকাম / আয় লিখুন</span>
+          <button type="button" onclick="openShortcutModal()" class="btn btn-amber" style="padding:3px 8px;font-size:11px;">+ অক্ষর সেভ</button>
+        </div>
+        <div id="dynamicQuickButtons" class="sc-wrap"></div>
+        <div class="form-row">
+          <div>
+            <label>কাজের খাত *</label>
+            <select id="incCategory">
+              <option value="মেমোরি লোড">মেমোরি লোড</option>
+              <option value="ছবি ও ফটোকপি">ছবি ও ফটোকপি</option>
+              <option value="অনলাইন ইনকাম">অনলাইন ইনকাম</option>
+              <option value="দোকান বেচাকেনা">দোকান বেচাকেনা</option>
+            </select>
+          </div>
+          <div>
+            <label>মাধ্যম</label>
+            <select id="incMethod">
+              <option value="নগদ ক্যাশ">নগদ ক্যাশ</option>
+              <option value="বিকাশ / নগদ">বিকাশ / নগদ</option>
+              <option value="বাকি (Due)">বাকি (Due)</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-group">
+          <label>বিবরণ (সংক্ষিপ্ত অক্ষর লিখে Space চাপুন) *</label>
+          <input type="text" id="incDesc" onkeyup="handleShortcutExpand(this)" placeholder="অক্ষর লিখে Space দিন...">
+        </div>
+        <div class="form-row">
+          <div>
+            <label style="color:var(--green);">টাকার পরিমাণ (৳) *</label>
+            <input type="number" id="incAmount" onkeyup="if(event.key==='Enter') addIncomeEntry()" placeholder="0">
+          </div>
+          <div>
+            <label>নোট (ঐচ্ছিক)</label>
+            <input type="text" id="incNote" onkeyup="if(event.key==='Enter') addIncomeEntry()" placeholder="নাম/নোট">
+          </div>
+        </div>
+        <button type="button" onclick="addIncomeEntry()" class="btn btn-green w-full">✓ ইনকাম যোগ করুন</button>
+      </div>
+
+      <!-- জমা ফর্ম -->
+      <div class="card" style="border-top:4px solid var(--blue);">
+        <div class="sec-title"><span>২. কোথায় কত জমা করলেন (আলাদা)</span></div>
+        <div class="form-group">
+          <label>কোথায় জমা করলেন? *</label>
+          <input type="text" id="depDesc" onkeyup="if(event.key==='Enter') addDepositEntry()" placeholder="যেমন: বিকাশ এজেন্ট / ব্যাংক / বাড়ি">
+        </div>
+        <div class="form-group">
+          <label style="color:var(--blue);">জমার পরিমাণ (৳) *</label>
+          <input type="number" id="depAmount" onkeyup="if(event.key==='Enter') addDepositEntry()" placeholder="0">
+        </div>
+        <div class="form-group">
+          <label>নোট (ঐচ্ছিক)</label>
+          <input type="text" id="depNote" onkeyup="if(event.key==='Enter') addDepositEntry()" placeholder="বিস্তারিত নোট...">
+        </div>
+        <button type="button" onclick="addDepositEntry()" class="btn btn-blue w-full">জমার হিসাব লিখুন</button>
+      </div>
+
+      <!-- খরচ ফর্ম -->
+      <div class="card" style="border-top:4px solid var(--red);">
+        <div class="sec-title"><span>৩. খরচ ও কাকে কত দিলেন (আলাদা)</span></div>
+        <div class="form-group">
+          <label>কাকে দিলেন বা কী খরচ করলেন? *</label>
+          <input type="text" id="expDesc" onkeyup="if(event.key==='Enter') addExpenseEntry()" placeholder="যেমন: আব্বাকে দিলাম / কাগজ-কালি ক্রয়">
+        </div>
+        <div class="form-group">
+          <label style="color:var(--red);">খরচের টাকা (৳) *</label>
+          <input type="number" id="expAmount" onkeyup="if(event.key==='Enter') addExpenseEntry()" placeholder="0">
+        </div>
+        <div class="form-group">
+          <label>নোট (ঐচ্ছিক)</label>
+          <input type="text" id="expNote" onkeyup="if(event.key==='Enter') addExpenseEntry()" placeholder="বিস্তারিত নোট...">
+        </div>
+        <button type="button" onclick="addExpenseEntry()" class="btn btn-red w-full">খরচের হিসাব লিখুন</button>
+      </div>
+    </div>
+
+    <!-- ৪. এই ১ দিনের ৩টি তালিকা -->
+    <div class="grid-3">
+      <div class="card">
+        <div class="sec-title"><span style="color:var(--green);">ইনকাম তালিকা (<span id="incListCount">0</span>)</span></div>
+        <div id="incomeListContainer" class="list-box"></div>
+      </div>
+      <div class="card">
+        <div class="sec-title"><span style="color:var(--blue);">জমা তালিকা (<span id="depListCount">0</span>)</span></div>
+        <div id="depositListContainer" class="list-box"></div>
+      </div>
+      <div class="card">
+        <div class="sec-title"><span style="color:var(--red);">খরচ তালিকা (<span id="expListCount">0</span>)</span></div>
+        <div id="expenseListContainer" class="list-box"></div>
+      </div>
+    </div>
+
+    <!-- ৫. সব মিলিয়ে সর্বমোট হিসাব -->
+    <div class="grand-box">
+      <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;border-bottom:1px solid rgba(255,255,255,0.15);padding-bottom:12px;margin-bottom:14px;">
+        <div>
+          <h2 style="font-size:17px;color:#FCD34D;">সব মিলিয়ে সর্বমোট হিসাব (সব দিনের একত্রে সারসংক্ষেপ)</h2>
+          <p style="font-size:11px;color:#CBD5E1;">খাতা শুরুর দিন থেকে আজ পর্যন্ত সব দিন মিলিয়ে আয়, জমা, খরচ ও হাতে থাকা মোট নগদ টাকা</p>
+        </div>
+        <span id="grandCashBadge" class="pill pill-green">হাতে ক্যাশ টাকা আছে</span>
+      </div>
+      <div class="grid-4" style="margin-bottom:0;">
+        <div class="grand-stat">
+          <div class="card-label">সর্বমোট ইনকাম (সব দিন)</div>
+          <div class="card-val" style="color:#34D399;">৳ <span id="grandTotalInc">0</span></div>
+          <div class="card-sub" id="grandCashVsDueSub">নগদ: ৳0 | বাকি: ৳0</div>
+        </div>
+        <div class="grand-stat">
+          <div class="card-label">সর্বমোট জমা (সব দিন)</div>
+          <div class="card-val" style="color:#7DD3FC;">৳ <span id="grandTotalDep">0</span></div>
+          <div class="card-sub">ব্যাংক/বিকাশ/বাড়িতে জমা</div>
+        </div>
+        <div class="grand-stat">
+          <div class="card-label">সর্বমোট খরচ (সব দিন)</div>
+          <div class="card-val" style="color:#FDA4AF;">৳ <span id="grandTotalExp">0</span></div>
+          <div class="card-sub">সব দিনের দোকান খরচ</div>
+        </div>
+        <div id="grandFinalBox" class="grand-stat" style="background:rgba(16,185,129,0.25);border-color:#34D399;">
+          <div id="grandFinalLabel" class="card-label">বর্তমান হাতে মোট ক্যাশ টাকা</div>
+          <div class="card-val"><span id="grandNetPrefix"></span>৳ <span id="grandNetCash">0</span></div>
+          <div class="card-sub" id="grandOpeningSub">শুরুর জের: ৳0 সহ</div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    const HISAB_KEY = "MA_TELECOM_DAILY_HISAB_V1";
+    const SESSION_KEY = "APNAR_ADMIN_SESSION_EXPIRY";
+    const MASTER_DB_KEY = "APNAR_HAAT_BAZAR_MASTER_DB_V1";
+    const FIREBASE_REST_URL = "https://apnarhaatbazar-77410-default-rtdb.firebaseio.com/apnarhaatbazar_shop_hisab.json";
+
+    function getTodayStr() {
+      const now = new Date();
+      const offset = now.getTimezoneOffset() * 60000;
+      return new Date(now - offset).toISOString().slice(0, 10);
+    }
+
+    const DEFAULT_SHORTCUTS = {
+      "m": { cat: "মেমোরি লোড", text: "মেমোরি কার্ড গান ও ভিডিও লোড" },
+      "p": { cat: "ছবি ও ফটোকপি", text: "পাসপোর্ট সাইজ ছবি প্রিন্ট" },
+      "f": { cat: "ছবি ও ফটোকপি", text: "ডকুমেন্ট ফটোকপি ও প্রিন্ট" },
+      "o": { cat: "অনলাইন ইনকাম", text: "অনলাইন আবেদন ও সার্ভিস চার্জ" },
+      "s": { cat: "দোকান বেচাকেনা", text: "মোবাইল এক্সেসরিজ ও খুচরা বিক্রি" }
+    };
+
+    let hisabData = { incomes: [], deposits: [], expenses: [], shortcuts: DEFAULT_SHORTCUTS, openingCash: 0, openingCashNote: "" };
+    try {
+      const saved = JSON.parse(localStorage.getItem(HISAB_KEY));
+      if (saved && typeof saved === "object") {
+        hisabData = {
+          incomes: Array.isArray(saved.incomes) ? saved.incomes : [],
+          deposits: Array.isArray(saved.deposits) ? saved.deposits : [],
+          expenses: Array.isArray(saved.expenses) ? saved.expenses : [],
+          shortcuts: saved.shortcuts || DEFAULT_SHORTCUTS,
+          openingCash: Number(saved.openingCash || 0),
+          openingCashNote: saved.openingCashNote || ""
+        };
+      }
+    } catch (e) {}
+
+    function updateOnlineStatus() {
+      const badge = document.getElementById("netStatusBadge");
+      if (!badge) return;
+      if (navigator.onLine) {
+        badge.className = "offline-badge pill-green";
+        badge.innerText = "● অনলাইন সিঙ্ক";
+        syncToCloud();
+      } else {
+        badge.className = "offline-badge pill-red";
+        badge.innerText = "● অফলাইন মোড (সেভ হচ্ছে)";
+      }
+    }
+    window.addEventListener("online", updateOnlineStatus);
+    window.addEventListener("offline", updateOnlineStatus);
+
+    function syncToCloud() {
+      if (!navigator.onLine) return;
+      fetch(FIREBASE_REST_URL, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(hisabData)
+      }).catch(() => {});
+    }
+
+    function loadFromCloud() {
+      if (!navigator.onLine) return;
+      fetch(FIREBASE_REST_URL)
+        .then(r => r.json())
+        .then(val => {
+          if (val && typeof val === "object" && (val.incomes || val.deposits || val.expenses)) {
+            hisabData = {
+              incomes: Array.isArray(val.incomes) ? val.incomes : [],
+              deposits: Array.isArray(val.deposits) ? val.deposits : [],
+              expenses: Array.isArray(val.expenses) ? val.expenses : [],
+              shortcuts: val.shortcuts || DEFAULT_SHORTCUTS,
+              openingCash: Number(val.openingCash ?? hisabData.openingCash ?? 0),
+              openingCashNote: val.openingCashNote || hisabData.openingCashNote || ""
+            };
+            localStorage.setItem(HISAB_KEY, JSON.stringify(hisabData));
+            renderShortcuts();
+            renderAll();
+          }
+        }).catch(() => {});
+    }
+
+    function saveHisabData() {
+      localStorage.setItem(HISAB_KEY, JSON.stringify(hisabData));
+      syncToCloud();
+    }
+
+    function showToast(msg) {
+      const box = document.getElementById("toastMsgBox");
+      const txt = document.getElementById("toastMsgText");
+      if (box && txt) {
+        txt.innerText = msg;
+        box.classList.remove("hidden");
+        setTimeout(() => box.classList.add("hidden"), 3500);
+      }
+    }
+
+    function formatBnDate(isoStr) {
+      if (!isoStr) return "";
+      const [y, m, d] = isoStr.split("-");
+      return `${d}/${m}/${y}`;
+    }
+
+    function checkSession() {
+      const expiry = Number(localStorage.getItem(SESSION_KEY) || 0);
+      if (Date.now() < expiry) {
+        document.getElementById("pinLockModal").classList.add("hidden");
+      }
+    }
+
+    function verifyPin() {
+      const master = JSON.parse(localStorage.getItem(MASTER_DB_KEY) || "{}");
+      const validPin = master?.settings?.pin || "1234";
+      if (document.getElementById("pinInput").value === validPin) {
+        localStorage.setItem(SESSION_KEY, String(Date.now() + 12 * 60 * 60 * 1000));
+        document.getElementById("pinLockModal").classList.add("hidden");
+      } else {
+        document.getElementById("pinError").classList.remove("hidden");
+      }
+    }
+
+    function openOpeningCashModal() {
+      document.getElementById("openingCashInput").value = Number(hisabData.openingCash || 0);
+      document.getElementById("openingCashNoteInput").value = hisabData.openingCashNote || "";
+      document.getElementById("openingCashModal").classList.remove("hidden");
+    }
+
+    function saveOpeningCash() {
+      hisabData.openingCash = Number(document.getElementById("openingCashInput").value || 0);
+      hisabData.openingCashNote = document.getElementById("openingCashNoteInput").value.trim();
+      saveHisabData();
+      document.getElementById("openingCashModal").classList.add("hidden");
+      renderAll();
+      showToast(`✓ শুরুর ক্যাশ জের ৳${hisabData.openingCash} সেভ হয়েছে!`);
+    }
+
+    function goToToday() {
+      document.getElementById("masterDatePicker").value = getTodayStr();
+      renderAll();
+    }
+
+    function shiftSelectedDate(daysDelta) {
+      const picker = document.getElementById("masterDatePicker");
+      const cur = picker.value || getTodayStr();
+      const parts = cur.split("-").map(Number);
+      const dt = new Date(parts[0], parts[1] - 1, parts[2]);
+      dt.setDate(dt.getDate() + daysDelta);
+      const y = dt.getFullYear();
+      const m = String(dt.getMonth() + 1).padStart(2, "0");
+      const d = String(dt.getDate()).padStart(2, "0");
+      picker.value = `${y}-${m}-${d}`;
+      renderAll();
+    }
+
+    function openShortcutModal() {
+      document.getElementById("newScKey").value = "";
+      document.getElementById("newScText").value = "";
+      document.getElementById("shortcutModal").classList.remove("hidden");
+    }
+
+    function saveNewShortcut() {
+      const key = document.getElementById("newScKey").value.trim().toLowerCase();
+      const cat = document.getElementById("newScCat").value;
+      const text = document.getElementById("newScText").value.trim();
+      if (!key || !text) return alert("সংক্ষিপ্ত অক্ষর এবং পুরো লেখা দিন!");
+      hisabData.shortcuts[key] = { cat, text };
+      saveHisabData();
+      renderShortcuts();
+      document.getElementById("shortcutModal").classList.add("hidden");
+      showToast(`✓ "${key}" অক্ষরটি সেভ হয়েছে!`);
+    }
+
+    function deleteShortcut(key) {
+      if (!confirm(`"${key}" শর্টকাটটি মুছে ফেলবেন?`)) return;
+      delete hisabData.shortcuts[key];
+      saveHisabData();
+      renderShortcuts();
+    }
+
+    function renderShortcuts() {
+      const box = document.getElementById("dynamicQuickButtons");
+      box.innerHTML = Object.entries(hisabData.shortcuts || {}).map(([k, v]) => `
+        <div class="sc-chip">
+          <button type="button" onclick="applyQuickPreset('${v.cat}', '${v.text.replace(/'/g, "\\'")}')">
+            <span style="color:var(--red);">${k}</span>: ${v.text}
+          </button>
+          <button type="button" onclick="deleteShortcut('${k}')" class="del-sc">×</button>
+        </div>
+      `).join("");
+    }
+
+    function handleShortcutExpand(inputEl) {
+      const val = inputEl.value;
+      if (val.endsWith(" ")) {
+        const key = val.trim().toLowerCase();
+        const found = hisabData.shortcuts[key] || hisabData.shortcuts[val.trim()];
+        if (found) {
+          inputEl.value = found.text;
+          if (found.cat) document.getElementById("incCategory").value = found.cat;
+          document.getElementById("incAmount").focus();
+        }
+      }
+    }
+
+    function applyQuickPreset(cat, text) {
+      document.getElementById("incCategory").value = cat;
+      document.getElementById("incDesc").value = text;
+      document.getElementById("incAmount").focus();
+    }
+
+    function addIncomeEntry() {
+      const date = document.getElementById("masterDatePicker").value || getTodayStr();
+      const category = document.getElementById("incCategory").value;
+      const method = document.getElementById("incMethod").value;
+      const desc = document.getElementById("incDesc").value.trim();
+      const amount = Number(document.getElementById("incAmount").value);
+      const note = document.getElementById("incNote").value.trim();
+      if (!desc || !amount || amount <= 0) return alert("বিবরণ ও সঠিক টাকা লিখুন!");
+
+      hisabData.incomes.unshift({ id: "INC-" + Date.now(), date, category, method, desc, amount, note });
+      saveHisabData();
+      document.getElementById("incDesc").value = "";
+      document.getElementById("incAmount").value = "";
+      document.getElementById("incNote").value = "";
+      document.getElementById("incDesc").focus();
+      renderAll();
+      showToast(`✓ ${formatBnDate(date)} তারিখে +৳${amount} ইনকাম যুক্ত হয়েছে!`);
+    }
+
+    function addDepositEntry() {
+      const date = document.getElementById("masterDatePicker").value || getTodayStr();
+      const desc = document.getElementById("depDesc").value.trim();
+      const amount = Number(document.getElementById("depAmount").value);
+      const note = document.getElementById("depNote").value.trim();
+      if (!desc || !amount || amount <= 0) return alert("কোথায় জমা করলেন ও টাকার পরিমাণ লিখুন!");
+
+      hisabData.deposits.unshift({ id: "DEP-" + Date.now(), date, desc, amount, note });
+      saveHisabData();
+      document.getElementById("depDesc").value = "";
+      document.getElementById("depAmount").value = "";
+      document.getElementById("depNote").value = "";
+      renderAll();
+      showToast(`✓ ${formatBnDate(date)} তারিখে ৳${amount} জমা যুক্ত হয়েছে!`);
+    }
+
+    function addExpenseEntry() {
+      const date = document.getElementById("masterDatePicker").value || getTodayStr();
+      const desc = document.getElementById("expDesc").value.trim();
+      const amount = Number(document.getElementById("expAmount").value);
+      const note = document.getElementById("expNote").value.trim();
+      if (!desc || !amount || amount <= 0) return alert("খরচের বিবরণ ও টাকা লিখুন!");
+
+      hisabData.expenses.unshift({ id: "EXP-" + Date.now(), date, desc, amount, note });
+      saveHisabData();
+      document.getElementById("expDesc").value = "";
+      document.getElementById("expAmount").value = "";
+      document.getElementById("expNote").value = "";
+      renderAll();
+      showToast(`✓ ${formatBnDate(date)} তারিখে ৳${amount} খরচ যুক্ত হয়েছে!`);
+    }
+
+    function openEditModal(kind, id) {
+      document.getElementById("editKind").value = kind;
+      document.getElementById("editEntryId").value = id;
+      const list = kind === "inc" ? hisabData.incomes : kind === "dep" ? hisabData.deposits : hisabData.expenses;
+      const item = (list || []).find(x => x.id === id);
+      if (!item) return;
+
+      document.getElementById("editIncFields").classList.toggle("hidden", kind !== "inc");
+      document.getElementById("editDate").value = item.date;
+      document.getElementById("editAmount").value = item.amount;
+      document.getElementById("editDesc").value = item.desc;
+      document.getElementById("editNote").value = item.note || "";
+      if (kind === "inc") {
+        document.getElementById("editIncCategory").value = item.category;
+        document.getElementById("editIncMethod").value = item.method || "নগদ ক্যাশ";
+      }
+      document.getElementById("editHisabModal").classList.remove("hidden");
+    }
+
+    function saveEditedEntry() {
+      const kind = document.getElementById("editKind").value;
+      const id = document.getElementById("editEntryId").value;
+      const date = document.getElementById("editDate").value;
+      const amount = Number(document.getElementById("editAmount").value);
+      const desc = document.getElementById("editDesc").value.trim();
+      const note = document.getElementById("editNote").value.trim();
+      if (!date || !desc || !amount || amount <= 0) return alert("সঠিক তথ্য দিন!");
+
+      const list = kind === "inc" ? hisabData.incomes : kind === "dep" ? hisabData.deposits : hisabData.expenses;
+      const idx = list.findIndex(x => x.id === id);
+      if (idx > -1) {
+        list[idx] = {
+          ...list[idx], date, amount, desc, note,
+          ...(kind === "inc" ? { category: document.getElementById("editIncCategory").value, method: document.getElementById("editIncMethod").value } : {})
+        };
+      }
+      saveHisabData();
+      document.getElementById("editHisabModal").classList.add("hidden");
+      renderAll();
+      showToast("✓ হিসাব সংশোধন করা হয়েছে!");
+    }
+
+    function deleteEntry(kind, id) {
+      if (!confirm("মুছে ফেলবেন?")) return;
+      if (kind === "inc") hisabData.incomes = hisabData.incomes.filter(x => x.id !== id);
+      else if (kind === "dep") hisabData.deposits = hisabData.deposits.filter(x => x.id !== id);
+      else hisabData.expenses = hisabData.expenses.filter(x => x.id !== id);
+      saveHisabData();
+      renderAll();
+    }
+
+    function renderAll() {
+      const selDate = document.getElementById("masterDatePicker").value || getTodayStr();
+      document.getElementById("displayBnDateTitle").innerText = formatBnDate(selDate);
+
+      const dayIncs = (hisabData.incomes || []).filter(x => x.date === selDate);
+      const dayDeps = (hisabData.deposits || []).filter(x => x.date === selDate);
+      const dayExps = (hisabData.expenses || []).filter(x => x.date === selDate);
+
+      let dInc = 0, memInc = 0, prtInc = 0, onlInc = 0, shpInc = 0;
+      dayIncs.forEach(i => {
+        const a = Number(i.amount || 0);
+        dInc += a;
+        if (i.category === "মেমোরি লোড") memInc += a;
+        else if (i.category === "ছবি ও ফটোকপি") prtInc += a;
+        else if (i.category === "অনলাইন ইনকাম") onlInc += a;
+        else if (i.category === "দোকান বেচাকেনা") shpInc += a;
+      });
+
+      const dDep = dayDeps.reduce((s, x) => s + Number(x.amount || 0), 0);
+      const dExp = dayExps.reduce((s, x) => s + Number(x.amount || 0), 0);
+      const dNet = dInc - (dDep + dExp);
+
+      document.getElementById("dayTotalIncome").innerText = dInc;
+      document.getElementById("dayTotalDeposit").innerText = dDep;
+      document.getElementById("dayTotalExpense").innerText = dExp;
+      document.getElementById("catMemoryTotal").innerText = memInc;
+      document.getElementById("catPrintTotal").innerText = prtInc;
+      document.getElementById("catOnlineTotal").innerText = onlInc;
+      document.getElementById("catShopTotal").innerText = shpInc;
+
+      const dayCard = document.getElementById("dayNetCardBox");
+      const dayTitle = document.getElementById("dayNetTitle");
+      const dayPrefix = document.getElementById("dayNetPrefix");
+      const dayAmtEl = document.getElementById("dayNetAmount");
+      const daySub = document.getElementById("dayNetSubText");
+      const dayPill = document.getElementById("dayStatusPill");
+
+      if (dNet > 0) {
+        dayCard.className = "card card-net-green";
+        dayTitle.innerText = "এই দিনের লাভ / জের";
+        dayPrefix.innerText = "লাভ / জের: ";
+        dayAmtEl.innerText = dNet;
+        daySub.innerText = `জমা ও খরচ বাদ দিয়ে ৳${dNet} লাভ/জের আছে`;
+        dayPill.className = "pill pill-green";
+        dayPill.innerText = `লাভ / জের: ৳${dNet}`;
+      } else if (dNet < 0) {
+        const loss = Math.abs(dNet);
+        dayCard.className = "card card-net-red";
+        dayTitle.innerText = "এই দিনের লস / ঘাটতি জের";
+        dayPrefix.innerText = "লস / ঘাটতি: ";
+        dayAmtEl.innerText = loss;
+        daySub.innerText = `আয়ের চেয়ে জমা ও খরচ ৳${loss} বেশি`;
+        dayPill.className = "pill pill-red";
+        dayPill.innerText = `লস / ঘাটতি জের: ৳${loss}`;
+      } else {
+        dayCard.className = "card card-net-navy";
+        dayTitle.innerText = "এই দিনের লাভ / লস / জের";
+        dayPrefix.innerText = "";
+        dayAmtEl.innerText = "0";
+        daySub.innerText = "কোনো লাভ বা লস নেই";
+        dayPill.className = "pill pill-gray";
+        dayPill.innerText = "হিসাব সমান (৳০)";
+      }
+
+      document.getElementById("incListCount").innerText = dayIncs.length;
+      document.getElementById("incomeListContainer").innerHTML = dayIncs.map(i => `
+        <div class="list-item">
+          <div>
+            <span class="pill ${i.method === 'বাকি (Due)' ? 'pill-amber' : 'pill-green'}" style="font-size:10px;padding:2px 6px;">${i.category}</span>
+            <span style="font-size:10px;color:#64748B;">${i.method}</span>
+            <div style="font-weight:700;margin-top:3px;">${i.desc} ${i.note ? `(${i.note})` : ''}</div>
+          </div>
+          <div style="display:flex;align-items:center;gap:4px;">
+            <strong style="color:${i.method === 'বাকি (Due)' ? 'var(--amber)' : 'var(--green)'};">+৳${i.amount}</strong>
+            <button type="button" onclick="openEditModal('inc', '${i.id}')" class="icon-btn btn-gray">✎</button>
+            <button type="button" onclick="deleteEntry('inc', '${i.id}')" class="icon-btn" style="background:#FEE2E2;color:var(--red);">🗑</button>
+          </div>
+        </div>
+      `).join("") || `<p style="text-align:center;color:#94A3B8;padding:20px;">কোনো ইনকাম লেখা হয়নি।</p>`;
+
+      document.getElementById("depListCount").innerText = dayDeps.length;
+      document.getElementById("depositListContainer").innerHTML = dayDeps.map(d => `
+        <div class="list-item">
+          <div style="font-weight:700;">${d.desc} ${d.note ? `(${d.note})` : ''}</div>
+          <div style="display:flex;align-items:center;gap:4px;">
+            <strong style="color:var(--blue);">৳${d.amount}</strong>
+            <button type="button" onclick="openEditModal('dep', '${d.id}')" class="icon-btn btn-gray">✎</button>
+            <button type="button" onclick="deleteEntry('dep', '${d.id}')" class="icon-btn" style="background:#FEE2E2;color:var(--red);">🗑</button>
+          </div>
+        </div>
+      `).join("") || `<p style="text-align:center;color:#94A3B8;padding:20px;">কোনো জমা লেখা হয়নি।</p>`;
+
+      document.getElementById("expListCount").innerText = dayExps.length;
+      document.getElementById("expenseListContainer").innerHTML = dayExps.map(e => `
+        <div class="list-item">
+          <div style="font-weight:700;">${e.desc} ${e.note ? `(${e.note})` : ''}</div>
+          <div style="display:flex;align-items:center;gap:4px;">
+            <strong style="color:var(--red);">-৳${e.amount}</strong>
+            <button type="button" onclick="openEditModal('exp', '${e.id}')" class="icon-btn btn-gray">✎</button>
+            <button type="button" onclick="deleteEntry('exp', '${e.id}')" class="icon-btn" style="background:#FEE2E2;color:var(--red);">🗑</button>
+          </div>
+        </div>
+      `).join("") || `<p style="text-align:center;color:#94A3B8;padding:20px;">কোনো খরচ লেখা হয়নি।</p>`;
+
+      // সব দিনের সর্বমোট ও বর্তমান হাতে নগদ টাকা (Cash in Hand) হিসাব
+      const opening = Number(hisabData.openingCash || 0);
+      let gInc = 0, gCashInc = 0, gDueInc = 0;
+      (hisabData.incomes || []).forEach(x => {
+        const amt = Number(x.amount || 0);
+        gInc += amt;
+        if (x.method === "বাকি (Due)") gDueInc += amt;
+        else gCashInc += amt;
+      });
+      const gDep = (hisabData.deposits || []).reduce((s, x) => s + Number(x.amount || 0), 0);
+      const gExp = (hisabData.expenses || []).reduce((s, x) => s + Number(x.amount || 0), 0);
+      const cashInHand = (opening + gCashInc) - (gDep + gExp);
+
+      // উপরের লাইভ ক্যাশ ব্যানার আপডেট
+      const heroBanner = document.getElementById("liveCashHeroBanner");
+      const heroPrefix = document.getElementById("heroCashPrefix");
+      const heroAmount = document.getElementById("heroCashInHand");
+      const heroFormula = document.getElementById("heroCashFormula");
+
+      document.getElementById("heroOpeningCashVal").innerText = opening;
+      document.getElementById("heroTotalDueVal").innerText = gDueInc;
+      heroFormula.innerText = `শুরুর জের (৳${opening}) + নগদ আয় (৳${gCashInc}) − জমা (৳${gDep}) − খরচ (৳${gExp})`;
+
+      if (cashInHand >= 0) {
+        heroBanner.classList.remove("negative");
+        heroPrefix.innerText = "";
+        heroAmount.innerText = cashInHand;
+      } else {
+        heroBanner.classList.add("negative");
+        heroPrefix.innerText = "ঘাটতি: -";
+        heroAmount.innerText = Math.abs(cashInHand);
+      }
+
+      // নিচের সর্বমোট সারসংক্ষেপ আপডেট
+      document.getElementById("grandTotalInc").innerText = gInc;
+      document.getElementById("grandCashVsDueSub").innerText = `নগদ: ৳${gCashInc} | বাকি: ৳${gDueInc}`;
+      document.getElementById("grandTotalDep").innerText = gDep;
+      document.getElementById("grandTotalExp").innerText = gExp;
+      document.getElementById("grandOpeningSub").innerText = `শুরুর জের: ৳${opening} সহ`;
+
+      const gBadge = document.getElementById("grandCashBadge");
+      const gBox = document.getElementById("grandFinalBox");
+      const gLabel = document.getElementById("grandFinalLabel");
+      const gPrefix = document.getElementById("grandNetPrefix");
+      const gCashEl = document.getElementById("grandNetCash");
+
+      if (cashInHand > 0) {
+        gBadge.className = "pill pill-green";
+        gBadge.innerText = `বর্তমান হাতে নগদ ক্যাশ: ৳${cashInHand}`;
+        gBox.style.background = "rgba(16,185,129,0.28)";
+        gBox.style.borderColor = "#34D399";
+        gLabel.innerText = "বর্তমান হাতে মোট ক্যাশ টাকা";
+        gPrefix.innerText = "";
+        gCashEl.innerText = cashInHand;
+      } else if (cashInHand < 0) {
+        const gLoss = Math.abs(cashInHand);
+        gBadge.className = "pill pill-red";
+        gBadge.innerText = `ক্যাশ ঘাটতি / অতিরিক্ত জমা: ৳${gLoss}`;
+        gBox.style.background = "rgba(217,4,41,0.3)";
+        gBox.style.borderColor = "#FDA4AF";
+        gLabel.innerText = "সব মিলিয়ে ঘাটতি / অতিরিক্ত জমা";
+        gPrefix.innerText = "-";
+        gCashEl.innerText = gLoss;
+      } else {
+        gBadge.className = "pill pill-gray";
+        gBadge.innerText = "হাতে নগদ ব্যালেন্স সমান (৳০)";
+        gBox.style.background = "rgba(255,255,255,0.08)";
+        gBox.style.borderColor = "rgba(255,255,255,0.2)";
+        gLabel.innerText = "বর্তমান হাতে মোট ক্যাশ টাকা";
+        gPrefix.innerText = "";
+        gCashEl.innerText = "0";
+      }
+    }
+
+    function exportHisabCSV() {
+      let csv = "\uFEFFDate,Section,Category,Method,Description,Amount,Note\n";
+      (hisabData.incomes || []).forEach(i => csv += `"${formatBnDate(i.date)}","ইনকাম","${i.category}","${i.method || 'নগদ ক্যাশ'}","${i.desc}",${i.amount},"${i.note || ''}"\n`);
+      (hisabData.deposits || []).forEach(d => csv += `"${formatBnDate(d.date)}","জমা","জমা","নগদ","${d.desc}",${d.amount},"${d.note || ''}"\n`);
+      (hisabData.expenses || []).forEach(e => csv += `"${formatBnDate(e.date)}","খরচ","খরচ","নগদ","${e.desc}",-${e.amount},"${e.note || ''}"\n`);
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8;" }));
+      a.download = `Ma_Telecom_Hisab_Report.csv`;
+      a.click();
+    }
+
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('hisab-sw.js').catch(() => {});
+      });
+    }
+
+    window.onload = () => {
+      document.getElementById("masterDatePicker").value = getTodayStr();
+      updateOnlineStatus();
+      checkSession();
+      renderShortcuts();
+      renderAll();
+      loadFromCloud();
+    };
+  </script>
+</body>
+</html>
